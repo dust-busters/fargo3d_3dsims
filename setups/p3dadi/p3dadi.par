@@ -1,0 +1,59 @@
+Setup			p3dadi
+
+### Disk parameters
+
+AspectRatio     	0.103079            Thickness over Radius in the disc
+AspectRatio2            0.103079
+Sigma0			1.0	Surface Density at r=1
+#Nu			1.0e-5		Uniform kinematic viscosity
+Alpha			1.0e-3
+SigmaSlope		1.25		Slope of surface
+FlaringIndex		0.375
+FlaringIndex2           0.375
+Gamma			1.4
+Tcool                   1.0e-6
+TauDamp                 0.01
+
+### Planet parameters
+
+PlanetConfig		planets/zero.cfg
+ThicknessSmoothing 	0.13		Smoothing parameters in disk thickness
+MassTaper               0.0
+PlanetMass              0.01
+TMassPlateau            0.0
+TMassRamp               0.0
+Massaccr                2500.0
+
+### Numerical method parameters
+
+Disk			YES
+OmegaFrame     		1.0
+Frame			F
+IndirectTerm		YES
+Eccentricity            0.0
+Strat                   YES
+
+### Mesh parameters
+
+Nx                      880             Azimuthal number of zones 
+Ny                      369             Radial number of zones
+Nz                      70              Number of zones in colatitude
+Ymin			0.3		Inner boundary radius
+Ymax			5.0		Outer boundary radius
+#Zmin			1.1707963267948966
+Zmin			1.0707963267948966
+Zmax			1.57079632679489661922
+Xmin			-3.141592653589793
+Xmax			3.141592653589793
+Spacing			Log
+
+### Output control parameters
+
+Ntot			2000		Total number of time steps
+Ninterm	 		20		Time steps between outputs
+DT			3.14159265359	Time step length. 2PI = 1 orbit
+OutputDir		/orange/jbae/lorraine_archive/FRESHp3dadi_0Mjup_0.001alpha_5Hp_reflectingBC_1xhotter_highRes
+
+
+Field 			gasdens
+PlotLine		field[-1,:,:]

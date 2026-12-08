@@ -1,4 +1,4 @@
-Setup			p3disof
+Setup			p3dadi
 
 ### Disk parameters
 
@@ -12,17 +12,13 @@ FlaringIndex		$f$
 FlaringIndex2           $f$
 TauDamp			0.01
 Tcool                   1.0e-6
-Rc                      2.0
 Gamma                   1.4
 Densflr                 1.0e-15
-SelfConsistent          0               0 if zq=3H            
-Height                  38.220155       Height of temperature transition (only used if SelfConsistent is 1)
-Z0Slope                 1.059203        Slope of transition height
 
 ### Planet parameters
 
 PlanetConfig		planets/zero.cfg
-ThicknessSmoothing 	0.17		Smoothing parameters in disk thickness
+ThicknessSmoothing 	0.13		Smoothing parameters in disk thickness
 MassTaper               0.0
 PlanetMass		0.01
 TMassPlateau		0.0
@@ -32,20 +28,10 @@ Massaccr		2500.0
 ### Numerical method parameters
 Strat                   YES
 Disk			YES
-OmegaFrame     		0.0
+OmegaFrame     		1.0
 Frame			C
-IndirectTerm		Yes
+IndirectTerm		YES
 Eccentricity            0.0
-
-### Dust parameters
-
-Invstokes1		1.0e6           Inverse of the Stokes number for dust1
-Invstokes2		1.0e3    	Inverse of the Stokes number for dust2
-Invstokes3		1.0e2    	Inverse of the Stokes number for dust3
-Invstokes4		1.0e1	    	Inverse of the Stokes number for dust4
-
-Epsilon                 1.0    		Dust-to-gas mass ratio
-Epsilon_init		0.1 		Initial midplane dust-to-gas ratio
 
 ### Mesh parameters
 
@@ -53,7 +39,7 @@ Nx			$NX$             Azimuthal number of zones
 Ny                      $NY$		Radial number of zones
 Nz			$NZ$		Number of zones in colatitude
 Ymin			0.3		Inner boundary radius
-Ymax			10.0		Outer boundary radius
+Ymax			5.0		Outer boundary radius
 Zmin		        $theta_min$
 Zmax			1.5707963267948966
 Xmin                    -3.141592653589793
