@@ -1,4 +1,3 @@
-from __future__ import print_function
 import re
 import copy
 import sys
@@ -25,9 +24,8 @@ def pformat_read(name,dataformat):
     the rest is a collection of parameters
     """
 
-    datafile = open(name,'r')
-    lines = datafile.readlines()
-    datafile.close()
+    with open(name, 'r', encoding='utf-8') as datafile:
+        lines = datafile.readlines()
     temp_field = ''
     field_name = ''
     field = {}
@@ -35,11 +33,11 @@ def pformat_read(name,dataformat):
     init = 0
     for line in lines:
         search = None
-        skip = re.match("\s*#+",line) #Comment line
+        skip = re.match(r"\s*#+",line) #Comment line
         if skip != None:
             continue
-        search1 = re.match("\s*(\w+)\s*:\s*\n",line)    #without comment
-        search2 = re.match("\s*(\w+)\s*:\s*#.*\n",line) #with a comment
+        search1 = re.match(r"\s*(\w+)\s*:\s*\n",line)    #without comment
+        search2 = re.match(r"\s*(\w+)\s*:\s*#.*\n",line) #with a comment
         if search1 != None:
             search = search1
         if search2 != None:
@@ -54,7 +52,7 @@ def pformat_read(name,dataformat):
             continue
         if temp_field == field_name:
             field['name'] = field_name #ugly but it works! It can be improved
-            search = re.match("\s*(\w+)\s*:\s*("+dataformat+")",line)
+            search = re.match(r"\s*(\w+)\s*:\s*("+dataformat+")",line)
             if search != None:
                 prop  = search.group(1).lower()
                 value = search.group(2).lower()
@@ -69,8 +67,8 @@ class Library():
     Centering and boundaries library.
     """
     def __init__(self,boundaries, centering):
-        self.boundaries = pformat_read(boundaries,"\|.*\|")
-        self.centering  = pformat_read(centering,"\w+")
+        self.boundaries = pformat_read(boundaries,r"\|.*\|")
+        self.centering  = pformat_read(centering,r"\w+")
         
 class Field():
     def __init__(self,name,library):
@@ -87,7 +85,7 @@ class Field():
 
 class Setup():
     def __init__(self,setup,boundaries,centering):
-        self.fields = pformat_read(setup,"\w+")
+        self.fields = pformat_read(setup,r"\w+")
         self.library = Library(boundaries,centering)
         fields = []
         for field in self.fields:
@@ -114,16 +112,14 @@ class Template():
         self.stones = self.get_stones() #Dictionary
 
     def read_template(self,name):
-        template_file = open(name,"r")
-        template = template_file.readlines()
-        template_file.close()
-        return template
+        with open(name, 'r', encoding='utf-8') as template_file:
+            return template_file.readlines()
 
     def get_stones(self):
         n = 0
         stones = {}
         for line in self.template:
-            stone = re.match(".*(%\w+)\s*",line)
+            stone = re.match(r".*(%\w+)\s*",line)
             if stone != None:
                 stones[stone.group(1)] = n
             n += 1
@@ -154,9 +150,8 @@ class Boundary():
         self.write_output()
 
     def write_output(self):
-        output = open(self.side+"_bound_{:d}.c".format(self.number),"w")
-        for line in self.template.template:
-            output.write(line)
+        with open(self.side+"_bound_{:d}.c".format(self.number), 'w', encoding='utf-8') as output:
+            output.writelines(self.template.template)
 
     def process_side(self):
         string = "%side"
@@ -292,7 +287,7 @@ class Boundary():
                               "but you are trying to use a centered condition for it. Please review the "
                               "definition of", boundary['name'].upper(), "if you want to use this condition.")
                         exit()                        
-                    groups = re.match("\|(.*)\|(.*)\|(\w*)\|",bound)
+                    groups = re.match(r"\|(.*)\|(.*)\|(\w*)\|",bound)
                     active = groups.group(1).replace(groups.group(3),field.variable+"[lacts]")
                     ghosts = groups.group(2).replace(groups.group(3),field.variable+"[lacts]")
                     ghostsm = groups.group(2).replace(groups.group(3),field.variable+"[lacts_null_mirror]")
@@ -310,7 +305,7 @@ class Boundary():
                               "but you are trying to use a staggered condition for it. Please review the "
                               "definition of", boundary['name'].upper(), "if you want to use this condition.")
                         exit()
-                    groups = re.match("\|(.*)\|(\w*)\|",bound)
+                    groups = re.match(r"\|(.*)\|(\w*)\|",bound)
                     active = groups.group(1).replace(groups.group(2),field.variable+"[lact]")  
                     output += active + ";\n"
         if bound == False:
@@ -368,7 +363,6 @@ def write_mute(side, number, template):
     template2 = copy.deepcopy(template)
     stones = template.stones
 
-    output1 = open(side+"min_bound_{:d}.c".format(number),"w")
     template1.template[stones['%side']] = \
         template1.template[stones['%side']].replace("%side",side+"min_{:d}_cpu".format(number))
     for key in stones.keys():
@@ -383,11 +377,9 @@ def write_mute(side, number, template):
         if key != "%side":
             n = template1.stones[key]
             template1.template[n] = ""
-    for line in template1.template:
-        output1.write(line)
-    output1.close()
+    with open(side+"min_bound_{:d}.c".format(number), 'w', encoding='utf-8') as output1:
+        output1.writelines(template1.template)
 
-    output2 = open(side+"max_bound_{:d}.c".format(number),"w")
     template2.template[stones['%side']] = \
         template2.template[stones['%side']].replace("%side",side+"max_{:d}_cpu".format(number))
     for key in stones.keys():
@@ -403,14 +395,13 @@ def write_mute(side, number, template):
             n = template2.stones[key]
             template2.template[n] = ""
             continue
-    for line in template2.template:
-        output2.write(line)
-    output2.close()
+    with open(side+"max_bound_{:d}.c".format(number), 'w', encoding='utf-8') as output2:
+        output2.writelines(template2.template)
 
 def process_arguments(arguments):
     SETUP = FLUIDNUMBER = BOUNDARIES = CENTERING = None
     for argument in arguments:
-        search = re.search(".*\.bound.(\d+)",argument)
+        search = re.search(r".*\.bound.(\d+)",argument)
         if search!=None:
             SETUP = search.group(0)
             FLUIDNUMBER = int(search.group(1))

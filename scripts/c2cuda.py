@@ -1,11 +1,10 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 """
 C2CUDA parser developped for the FARGO3D code (http://fargo.in2p3.fr)
 Pablo Benitez Llambay, 2012-2014
 """
 
-from __future__ import print_function
 import re
 import sys
 import getopt
@@ -19,11 +18,11 @@ def verb(ifile, ofile):
 
 def read_file(input_file):
     try:
-        ifile = open(input_file,'r')
-    except IOError:
+        with open(input_file, 'r', encoding='utf-8') as ifile:
+            return ifile.readlines()
+    except OSError:
         print('\nI/O error in c2cuda.py! Please, verify your input/output files.\n')
         exit()
-    return ifile.readlines()
 
 def usage():
     print('\nUsage: -i --input=  --> input_file')
@@ -154,7 +153,7 @@ def main_func(lines, verbose=False, test=False):
             if(s):
                 func_type = s.group(1)
                 func_name = s.group(2)
-                func_var  = re.sub(',(\s+|\s?)',', ',s.group(4))
+                func_var  = re.sub(r',(\s+|\s?)',', ',s.group(4))
                 parsed_line = func_type + ' ' + func_name
                 parsed_line += '_gpu' + '(' + func_var + ') {\n'
                 print(line, " was parsed as ")
@@ -166,7 +165,7 @@ def main_func(lines, verbose=False, test=False):
         if(s):
             func_type = s.group(1)
             func_name = s.group(2)
-            func_var  = re.sub(',(\s+|\s?)',', ',s.group(4)) 
+            func_var  = re.sub(r',(\s+|\s?)',', ',s.group(4)) 
             parsed_line = func_type + ' ' + func_name
             parsed_line += '_gpu' + '(' + func_var + ') {\n'
             if(verbose):
@@ -221,7 +220,7 @@ def parsing_external(external):
     externals = []
 
     for element in external:
-        if not re.search("\s?//",element): #Avoiding comments...
+        if not re.search(r"\s?//",element): #Avoiding comments...
             if element[0] == '#':
                 declarations.append(element)
                 calls.append(element)
@@ -239,11 +238,11 @@ def parsing_external(external):
 
 def make_launcher(gpu_func,calls):
 
-    launcher = re.search("\w*\s*(.*)",gpu_func).group(1) #avoiding type
+    launcher = re.search(r"\w*\s*(.*)",gpu_func).group(1) #avoiding type
     
-    func_name = re.search("(.*)\(",launcher).group(1)
+    func_name = re.search(r"(.*)\(",launcher).group(1)
 
-    variables = re.search("\((.*)\)",launcher).group(1).split(',')
+    variables = re.search(r"\((.*)\)",launcher).group(1).split(',')
     var = []
     for i in variables:
         if re.search('Field',i):
@@ -266,7 +265,7 @@ def make_launcher(gpu_func,calls):
     
 def make_kernel(gpu_func,declarations):
     launcher = re.sub("_gpu","_kernel",gpu_func)        
-    if re.search("\(\s*\)",launcher):
+    if re.search(r"\(\s*\)",launcher):
 #Avoiding problems if there is no argument.
         launcher = "__global__ " + launcher[:-4] + '\n'
     else:
@@ -277,9 +276,9 @@ def make_kernel(gpu_func,declarations):
     So, in order to avoid problems, you must define
     all the Field variables at the end of the function!!!
     """
-    temporal1 = re.search("\(.*",launcher).group(0)
+    temporal1 = re.search(r"\(.*",launcher).group(0)
     temporal1 = re.sub("Field.*"," ",temporal1)
-    launcher = re.search("(.*)\(",launcher).group(1) + \
+    launcher = re.search(r"(.*)\(",launcher).group(1) + \
         temporal1   
     for element in declarations:
         if(element[0] == '#'):
@@ -475,17 +474,17 @@ def make_topology(var_loop, externals):
 
 def analyze_blocks():
     try:
-        blocks = open("../setups/"+SETUP+"/"+SETUP+".blocks","r")
-    except IOError:
+        with open("../setups/"+SETUP+"/"+SETUP+".blocks", 'r', encoding='utf-8') as blocks:
+            for line in blocks:
+                split = line.split()
+                search = re.search(split[0], INPUT[:-2])
+                if search:
+                    BLOCK_X = split[1]
+                    BLOCK_Y = split[2]
+                    BLOCK_Z = split[3]
+                    return BLOCK_X, BLOCK_Y, BLOCK_Z
+    except OSError:
         return None
-    for line in blocks.readlines():        
-        split = line.split()
-        search = re.search(split[0],INPUT[:-2])
-        if search:
-            BLOCK_X = split[1]
-            BLOCK_Y = split[2]
-            BLOCK_Z = split[3]
-            return BLOCK_X,BLOCK_Y,BLOCK_Z
     return None
 
 def make_output(f,output_file, formated=False):
@@ -631,8 +630,8 @@ printf ("{:s}\\t%d\\t%d\\t%d\\t%f\\n", block.x, block.y, block.z, time);
     if(len(output_file)==0):
         print(output)
     else:
-        out = open(output_file,'w')
-        out.write(output)
+        with open(output_file, 'w', encoding='utf-8') as out:
+            out.write(output)
     if(formated == True):
         os.system('astyle ' + output_file + "&")
     return
